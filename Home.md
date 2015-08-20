@@ -73,6 +73,7 @@ The result of `LPEseq.test()` includes average values in each condition, pooled 
     gene_4  5.299016 4.973103       0.804995 -0.4048625 0.6855786 0.9063719
     gene_5  0.000000 0.000000       1.273648  0.0000000        NA        NA
     gene_6  0.000000 0.000000       1.273648  0.0000000        NA        NA
+
     > head(sim.result.norep)
     mu.x     mu.y pooled.std.dev     z.stats      p.value      q.value
     gene_1 10.353526 0.000000       1.715027 -6.03694650 1.570578e-09 2.843468e-08
@@ -88,6 +89,7 @@ To save the output to a file, use the `write.table()` function.
 
 ## How *LPEseq* works?
 Since `LPEseq.test()` directly performs differential expression calling without additional steps, it would be worth describing how `LPEseq.test()` works. *LPEseq* first counts the number of input data column. If the number of column is larger than *d* (default value is 1.2), *LPEseq* estimates LPE variance curve exactly the same way in original LPE method using `lpe.var()`. However, if the number of column is equal to 1, then *LPEseq* estimates LPE variance curve after performing the outlier-removing step using `LPEseq.var()`. 
+
     > sim.var <- lpe.var(simData.norm[,1:2], n.bin=100, df=10)
     > sim.var.norep <- LPEseq.var(simData.norm[,1:2], n.bin=100, df=10, d=3, fudge.factor=1)
     > head(sim.var)
@@ -98,17 +100,23 @@ Since `LPEseq.test()` directly performs differential expression calling without 
     gene_4 5.031400 0.5846971
     gene_5 0.000000 3.1211790
     gene_6 0.000000 3.1211790
+
     > names(sim.var.norep)
     [1] "x"        "y"        "w"        "yin"      "data"     "lev"      "cv.crit"  "pen.crit" "crit"    
     [10] "df"       "spar"     "lambda"   "iparms"   "fit"      "call"
+
     > par(mfrow=c(1,2))
     > plot(sim.var)
     > plot(sim.var.norep$x, sim.var.norep$y)
+
 LPE curve can be obtained from RNA-Seq data both with replicates and without replicates. But when working without any replicates, `LPEseq.var()` conducts an extra outlier-removing step. By removing these (possibly differentially expressed) genes or transcripts, the remaining genes can be thought as in the same condition. For this purpose LPEseq needs the extra argument, d, the expression difference between two different conditions. The default value is 1.2 (in log-2 transformed scale). Thus any genes or transcript whose expression difference between conditions is larger than 1.2 is depicted as outliers and is removed for evaluating LPE curve. This can be changed according to the data type. If the data is thought to be largely varied, like biological replicates do, the value can be larger. For the technical replicates, it is recommended to use 0.5 (please see supplementary note).
 Once LPE curve is obtained, it is straightforward to estimate gene-specific variance from the curve.
+
     > LPEseq.predict.var(5.342, sim.var.norep)
     [1] 0.5418984
+
 Then p-value of differential expression can be obtained from z-type statistics as described in the manuscript
+
     > var.x <- LPEseq.predict.var(5.342, sim.var.norep)
     > var.y <- LPEseq.predict.var(6.012, sim.var.norep)
     > std.dev <- sqrt(var.x + var.y)
@@ -116,3 +124,4 @@ Then p-value of differential expression can be obtained from z-type statistics a
     > p.val <- as.numeric(2*(1-pnorm(abs(z.stats))))
     > p.val
     [1] 0.5253698
+
