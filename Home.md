@@ -11,3 +11,36 @@ The source code and the package of *LPEseq* are freely available from github web
     or
     `> install.packages("local_folder/LPEseq_version.tar.gz", repos=NULL, type="source")`
 
+## What’s in *LPEseq*
+The *LPEseq* package comes with a number of functions to perform a differential expression test with or without replicates. The main functions are `LPEseq.normalise()` and `LPEseq.test()`, which are designed for running a normalization across the samples and a whole differential expression test, respectively. All the functions that start with the same as the package are newly developed in our method while others are from original LPE package. The most of the functions are described in the manual available in our web-site.
+
+## Quick Example
+### Input Data: generation
+The *LPEseq* package starts its analysis with read counts. Therefore you have to equip yourself with RNA-Seq read count data sets on your hand first. The package expects count data in the form of a matrix (or a vector) of integer values. But it is not limited to non-count data, for example, FPKM values generated using Cufflinks. If you are not familiar with generating count table, please visit web-sites to learn how to obtain such a data. Good references are GenomicRanges in Bioconductor, htseq-count script written in Python framework, the well-known software and etc. In this tutorial, you do not need count dataset right away. Using `generateData()`, you can generate simulated dataset and learn how to use LPEseq library without real dataset.
+Now you are ready to generate the simulation dataset by typing,
+
+    > set.seed(5)
+    > simData <- generateData(n.rep=3, n.deg=1000)
+
+Let us take a look at the data generated using `generateData()` function.
+
+    > head(simData)
+    condition1.1 condition1.2 condition1.3 condition2.1 condition2.2 condition2.3 DEG
+    gene_1         1299          541         1109            0            0            0   1
+    gene_2            0            0            0            0            0            0   0
+    gene_3            0            0            0            0            0            0   0
+    gene_4           26           39           41           27           36           31   0
+    gene_5            0            0            0            0            0            0   0
+    gene_6            0            0            0            0            0            0   0
+
+The output of generated data consists of 20000 genes with 6 samples (three replicate per each condition) and differential expression index in the last column (denoted by DEG). DEGs are indexed with 1 otherwise 0.
+If you have your own data, you can directly read the data with read.table().Once you loaded your own data, the following analysis procedure is the same. 
+
+    > yourData <- read.table("your_data.txt", header = , sep = , …)
+
+To visualize mean and variance of the data, *LPEseq* provides AVplot() function.
+
+    > par(mfrow=c(1,2))
+    > AVplot(simData[,1:3])
+    > AVplot(simData[,1:3], logged=F)
+
