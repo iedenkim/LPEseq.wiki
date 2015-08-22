@@ -3,20 +3,25 @@ Jungsoo Gim (iedenkim@gmail.com)
 
 Last update: Aug.23.2015
 ## Introduction
-The *LPEseq* is an R package for performing differential expression (DE) test with RNA sequencing data. Briefly, *LPEseq* extends local pooled error method, which was developed for microarray data analysis, to sequencing data even with non-replicated sample in each condition. A number of methods are available for both count-based and FPKM-based RNA-Seq data. Among these methods, few (for example, *EdgeR* and *DESeq*) can deal with no replicate data, but not accurately. *LPEseq* was designed for the RNA-Seq data with a small number of replicates, especially with non-replicate in each class. Also *LPEseq* can be equally applied both count-base and FPKM-based (non-count values) input data. This brief vignette is written for the users who want to use the *LPEseq* for their DE analysis. An extended documentation about the method can be found in our original manuscript 
+The *LPEseq* is an R package for performing differential expression (DE) test with RNA sequencing data. Briefly, *LPEseq* extends local pooled error method, which was developed for microarray data analysis, to sequencing data even with non-replicated sample in each condition. A number of methods are available for both count-based and FPKM-based RNA-Seq data. Among these methods, few (for example, *EdgeR* and *DESeq*) can deal with no replicate data, but are not accurate. *LPEseq* was designed for the RNA-Seq data with a small number of replicates, especially with non-replicated sample in each class. Also *LPEseq* can be equally applied both count-base and FPKM-based (non-count values) input data. This brief vignette is written for the users who want to use the *LPEseq* for their DE analysis. An extended documentation about the method can be found in our original manuscript (currently under revision in PLoS ONE). 
 ## Installation
-The source code and the package of *LPEseq* are freely available from github website(It is submitted to CRAN). You can use it by loading source code,
+The source code and the package of *LPEseq* are freely available from github website (submitted to CRAN). You can use it by loading the source code,
 
+    # with the source code
     > source("LPEseq.R")
-    or
+    # With the downloaded R-package
     > install.packages("local_folder/LPEseq_version.tar.gz", repos=NULL, type="source")
+    # or directly
+    > install.packages("devtools")
+    > library(devtools)
+    > install_github("iedenkim/LPEseq")
 
 ## What’s in *LPEseq*
 The *LPEseq* package comes with a number of functions to perform a differential expression test with or without replicates. The main functions are `LPEseq.normalise()` and `LPEseq.test()`, which are designed for running a normalization across the samples and a whole differential expression test, respectively. All the functions that start with the same as the package are newly developed in our method while others are from original LPE package. The most of the functions are described in the manual available in our web-site.
 
 ## Quick Example
 ### Input Data: generation
-The *LPEseq* package starts its analysis with read counts. Therefore you have to equip yourself with RNA-Seq read count data sets on your hand first. The package expects count data in the form of a matrix (or a vector) of integer values. But it is not limited to non-count data, for example, FPKM values generated using Cufflinks. If you are not familiar with generating count table, please visit web-sites to learn how to obtain such a data. Good references are GenomicRanges in Bioconductor, htseq-count script written in Python framework, the well-known software and etc. In this tutorial, you do not need count dataset right away. Using `generateData()`, you can generate simulated dataset and learn how to use LPEseq library without real dataset.
+You should start your DE analysis with read counts in *LPEseq*. Therefore you have to be prepared with aligned RNA-Seq read count data sets on your hand first. The *LPEseq* package expects count data in the form of a matrix (or a vector) of integer values. But non-count data, such as FPKM values generated using Cufflinks, is acceptable. If you are not familiar with generating count table, please visit proper web-sites to learn how to obtain such a data. Good references are available in GenomicRanges in Bioconductor and htseq-count script written in Python. In this tutorial, you do not need your own count matrix right away. Instead, you can generate simulated dataset using `generateData()` and learn how to use *LPEseq* library without real dataset.
 Now you are ready to generate the simulation dataset by typing,
 
     > set.seed(5)
@@ -34,22 +39,22 @@ Let us take a look at the data generated using `generateData()` function.
     gene_6            0            0            0            0            0            0   0
 
 The output of generated data consists of 20000 genes with 6 samples (three replicate per each condition) and differential expression index in the last column (denoted by DEG). DEGs are indexed with 1 otherwise 0.
-If you have your own data, you can directly read the data with read.table().Once you loaded your own data, the following analysis procedure is the same. 
+If you have your own data, you can directly read the data using `read.table()`. Once you loaded your own data on R session, the exactly the same procedures can be followed. 
 
     > yourData <- read.table("your_data.txt", header = , sep = , …)
 
-To visualize mean and variance of the data, *LPEseq* provides AVplot() function.
+To visualize mean and variance of the data, *LPEseq* provides `AVplot()` function.
 
     > par(mfrow=c(1,2))
     > AVplot(simData[,1:3])
     > AVplot(simData[,1:3], logged=F)
 
 ### Normalization
-As the first step of analysis, we need to remove the effect of sequencing depth. *LPEseq* follows the similar idea of *DESeq*. *LPEseq* divides each column of the count table by the size factor for this column. By doing so, the count values are brought to a common comparable scale. *LPEseq* adds pseudo-count value 1 to all the values in the data and take log-2 transformation. Because of sparse properties in average bins of RNA-Seq in raw scale, it is recommended to log-2 transform the original data. *LPEseq* does this by typing
+As the first step of analysis, we need to remove the effect of sequencing depth. *LPEseq* follows the similar idea of *DESeq*. *LPEseq* divides each column of the count table by the size factor for this column. By doing so, the count values are brought to a common comparable scale. *LPEseq* adds pseudo-count value 1 to all the values in the data and take log-2 transformation. Because of sparse properties in average bins of RNA-Seq in raw scale, it is recommended to log-2 transform the original data. *LPEseq* does this by typing,
 
     > simData.norm <- LPEseq.normalise(simData[,-7])
 
-Note that DEG index is removed. If your own data consists of original count values, exactly the same script will do,
+Note that DEG index in the 7th column of the data is removed. If your own data consists of original count values, exactly the same script will do,
 
     > youData.norm <- LPEseq.normalise(yourData)
 
