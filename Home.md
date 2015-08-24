@@ -1,4 +1,4 @@
-# Analysing non-replicated RNA-seq data with LPEseq package
+# Analysing non-replicated RNA-seq data with *LPEseq* package
 Jungsoo Gim (iedenkim@gmail.com)
 
 Last update: Aug.23.2015
